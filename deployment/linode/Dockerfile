@@ -11,14 +11,17 @@ WORKDIR /app
 COPY backend/package*.json ./backend/
 COPY package*.json ./
 
-# Install dependencies
-RUN cd backend && npm ci --only=production
+# Install ALL dependencies (including dev dependencies for build)
+RUN cd backend && npm ci
 
 # Copy backend source code
 COPY backend/ ./backend/
 
 # Build the application
 RUN cd backend && npm run build
+
+# Remove dev dependencies after build (optional, saves space)
+RUN cd backend && npm prune --production
 
 # Create logs directory
 RUN mkdir -p logs
